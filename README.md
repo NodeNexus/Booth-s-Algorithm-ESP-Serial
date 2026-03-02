@@ -1,31 +1,49 @@
-# Booth's Algorithm on ESP8266
+# Booth's algorithm
 
-This project demonstrates **Booth's Algorithm for signed binary multiplication** implemented on an ESP8266 microcontroller.  
-The program reads two integers (multiplicand and multiplier) from the **Serial Monitor**, executes Booth’s Algorithm step by step, and prints the results in a tabular format.
+Type two numbers and watch them being multiplied the way a processor does it, one register step at a time.
 
----
+**[Try it in your browser](https://nodenexus.github.io/Booth-s-Algorithm-ESP-Serial/)**
 
-## Features
-- Runs Booth's Algorithm for signed multiplication.
-- Takes **user input** (multiplicand and multiplier) via Serial Monitor.
-- Displays step-by-step execution:
-  - Accumulator (A)
-  - Multiplier (Q)
-  - Q-1 register
-- Shows intermediate cases (`A = A - M` or `A = A + M`) depending on Booth’s rules.
-- Prints the **final multiplication result**.
+[![Booth's algorithm, shown in its browser demo](https://nodenexus.github.io/Booth-s-Algorithm-ESP-Serial/preview.png)](https://nodenexus.github.io/Booth-s-Algorithm-ESP-Serial/)
 
----
+## What it does
 
-## Requirements
-- ESP8266 board (NodeMCU, Wemos D1 Mini, etc.)
-- Arduino IDE (1.8.19 or later recommended)
-- USB cable for flashing and Serial Monitor
+- Multiplies two signed numbers with Booth's algorithm and prints every step.
+- Shows the registers A, Q and Q₋₁ after each shift, and what was done.
+- Works with 2 to 16 bits, 8 unless you say otherwise.
+- Refuses numbers that do not fit the chosen width, and says which ones do.
 
----
+## Parts
 
-## Installing ESP8266 on Arduino IDE
+- ESP8266 board (NodeMCU or Wemos D1 mini)
+- USB cable
 
-1. **Open Arduino IDE**.  
-2. Go to **File → Preferences**.  
-3. In the **Additional Boards Manager URLs** field, add the following URL:  
+## Build it
+
+1. Open `BoothsAlgorithmESPSerial.ino` in the Arduino IDE, choose the board **NodeMCU 1.0** and upload.
+2. Open the Serial Monitor at 115200 baud with the line ending set to **Newline**, and type two numbers such as `7 -3`.
+
+It needs no extra libraries.
+
+## Commands
+
+| Send | What happens |
+|---|---|
+| `7 -3` | Multiply in 8 bits |
+| `7 -3 5` | Multiply in 5 bits |
+
+## How it works
+
+The algorithm looks at the last bit of Q and the bit that was shifted out before it. `10` means a run of ones begins, so it subtracts M. `01` means the run has ended, so it adds M. Then A, Q and Q₋₁ shift right together. A has one extra guard bit here: without it, the most negative number overflows.
+
+## Tested
+
+The sketch compiles for the **NodeMCU 1.0** (esp8266:esp8266 3.1.2), and GitHub compiles it again on every push. The multiplication lives in `booth.h` without any Arduino code. `tests/test_booth.cpp` checks every pair of numbers for widths up to 8 bits, plus the 16-bit corners: 87,401 products. The code was rewritten in December 2026 and has not run on a real board since.
+
+```bash
+g++ -std=c++17 tests/test_booth.cpp -o test_booth && ./test_booth
+```
+
+## Licence
+
+[MIT](LICENSE)
